@@ -1,0 +1,204 @@
+{
+  "id": null,
+  "uid": null,
+  "title": "Arbitrage Monitoring - Final (Selectable) v2",
+  "timezone": "browser",
+  "schemaVersion": 36,
+  "version": 3,
+  "refresh": "5s",
+  "templating": {
+    "list": [
+      {
+        "type": "datasource",
+        "name": "DS_PROMETHEUS",
+        "label": "Prometheus Data Source",
+        "query": "prometheus",
+        "refresh": 1
+      },
+      {
+        "type": "query",
+        "name": "PAIR",
+        "label": "Pair",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "query": "label_values(last_spread_percent, pair)",
+        "refresh": 2,
+        "current": {
+          "text": "BTCUSDT",
+          "value": "BTCUSDT"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Response Time per Exchange (s)",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "sum by (exchange) (rate(exchange_request_latency_seconds_sum[5m])) / sum by (exchange) (rate(exchange_request_latency_seconds_count[5m]))",
+          "legendFormat": "{{exchange}}",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Error Rate (%)",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "(sum(rate(exchange_request_total{outcome=\"error\"}[5m])) / sum(rate(exchange_request_total[5m]))) * 100",
+          "legendFormat": "Error Rate",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Request Count by Exchange (5m rate)",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "sum by (exchange) (rate(exchange_request_total[5m]))",
+          "legendFormat": "{{exchange}}",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Price Spread (%) by Pair & Direction",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "last_over_time(last_spread_percent[1m])",
+          "legendFormat": "{{pair}} {{direction}}",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 }
+    },
+    {
+      "type": "stat",
+      "title": "Arbitrage Detected in last 5m (1=True, 0=False)",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "max((increase(arbitrage_opportunities_total[5m]) > bool 0))", "refId": "A" }
+      ],
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 16 }
+    },
+    {
+      "type": "stat",
+      "title": "Service Uptime (up metric)",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "max(up)", "refId": "A" }
+      ],
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 16 }
+    },
+    {
+      "type": "stat",
+      "title": "Last Successful Latency (10m) — Nobitex",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "max_over_time(exchange_request_latency_seconds_sum{exchange=\"nobitex\"}[10m])", "refId": "A" }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 22 }
+    },
+    {
+      "type": "stat",
+      "title": "Last Successful Latency (10m) — Wallex",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "max_over_time(exchange_request_latency_seconds_sum{exchange=\"wallex\"}[10m])", "refId": "A" }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 22 }
+    },
+    {
+      "type": "stat",
+      "title": "Last Spread — Wallex → Nobitex (pair: $PAIR)",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "last_over_time(last_spread_percent{direction=\"Wallex->Nobitex\",pair=\"$PAIR\"}[5m])", "refId": "A" }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 30 }
+    },
+    {
+      "type": "stat",
+      "title": "Last Spread — Nobitex → Wallex (pair: $PAIR)",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "targets": [
+        { "expr": "last_over_time(last_spread_percent{direction=\"Nobitex->Wallex\",pair=\"$PAIR\"}[5m])", "refId": "A" }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 30 }
+    },
+
+    {
+      "type": "timeseries",
+      "title": "Postgres Connections per DB",
+      "description": "Number of active backends (clients) per database",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "pg_stat_database_numbackends",
+          "legendFormat": "{{datname}}",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 38 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Postgres I/O Latency (ms/s) — Read vs Write",
+      "description": "Rate of block read/write time from pg_stat_database (approx. I/O latency)",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "targets": [
+        {
+          "expr": "sum by (datname) (rate(pg_stat_database_blk_read_time[5m]))",
+          "legendFormat": "{{datname}} read",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (datname) (rate(pg_stat_database_blk_write_time[5m]))",
+          "legendFormat": "{{datname}} write",
+          "refId": "B"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 38 }
+    },
+    {
+      "type": "timeseries",
+      "title": "Postgres Database Size (GiB)",
+      "description": "Current size of each database",
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decgbytes",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "pg_database_size_bytes / 1024 / 1024 / 1024",
+          "legendFormat": "{{datname}}",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 46 }
+    }
+  ]
+}

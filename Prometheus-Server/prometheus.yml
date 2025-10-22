@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: "service-arbitrage"
+    scheme: https
+    metrics_path: /metrics
+    tls_config:
+      server_name: arvinamh.liara.run
+      insecure_skip_verify: true
+    static_configs:
+      - targets: ["arvinamh.liara.run"]
+  - job_name: "postgres-exporter"
+    scheme: https
+    static_configs:
+      - targets: ["arvinamhpostgresexporter.liara.run"]
+    tls_config:
+      insecure_skip_verify: true
+
+
+      
