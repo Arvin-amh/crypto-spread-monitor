@@ -14,7 +14,6 @@ A FastAPI service compares market quotes, calculates a spread, exposes health an
 - `FastAPI-Service/` — Application code and Python requirements.
 - `Prometheus-Server/prometheus.yml` — Metrics scrape configuration.
 - `Grafana-Dashboard/` — Dashboard JSON and an example export.
-- `Report&Screenshots.pdf` — Configuration and demonstration screenshots.
 
 ## Run or reproduce
 
@@ -22,4 +21,4 @@ Install the dependencies from `FastAPI-Service/requirements.txt` and run `uvicor
 
 ## Notes
 
-Market data depends on upstream services. The repository is a monitoring demonstration and the report captures the recorded run.
+Market data depends on upstream services. Use the health and metrics endpoints to verify a local run.
